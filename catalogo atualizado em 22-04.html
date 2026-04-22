@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#6B1FA8">
+  <title>Lampada Magica Macapá — Catálogo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --purple:#6B1FA8;--purple-deep:#4A1275;--purple-soft:#C49DE8;
+      --pink:#E8458A;--gold:#D4A843;--cream:#FAF7FF;--white:#fff;
+      --gray:#6B6B7B;--gray-lt:#F0EBF8;--text:#1A1025;
+      --green:#1A9B5C;--green2:#22B86E;--radius:16px;--radius-sm:10px;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{height:100%;font-family:'DM Sans',sans-serif;background:#1A1025;color:var(--text);overscroll-behavior:none}
+    .app{max-width:430px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;background:var(--cream);overflow:hidden}
+
+    /* HEADER */
+    header{background:linear-gradient(135deg,var(--purple-deep) 0%,var(--purple) 60%,#9B3FC0 100%);padding:0.9rem 1.2rem 0.7rem;flex-shrink:0;position:relative;overflow:hidden}
+    header::before{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,0.07)}
+    .hdr-top{display:flex;justify-content:space-between;align-items:center}
+    .store-name{font-family:'Playfair Display',serif;font-size:1.2rem;color:#fff;font-weight:700}
+    .store-badge{background:var(--gold);color:#2A1800;font-size:0.6rem;font-weight:700;padding:3px 9px;border-radius:20px;text-transform:uppercase;letter-spacing:.5px}
+    .hdr-catalog{font-family:'Playfair Display',serif;font-size:1rem;color:var(--gold);font-weight:700;margin:.15rem 0 .1rem;letter-spacing:.5px}
+    .hdr-sub{font-size:0.75rem;color:rgba(255,255,255,.75);display:flex;align-items:center;gap:4px}
+
+    /* CATEGORY FILTER */
+    .cat-bar{display:flex;gap:6px;padding:0.7rem 1rem 0.5rem;overflow-x:auto;scrollbar-width:none;background:var(--white);border-bottom:1px solid var(--gray-lt);flex-shrink:0}
+    .cat-bar::-webkit-scrollbar{display:none}
+    .cat-pill{flex-shrink:0;padding:5px 12px;border-radius:20px;border:1.5px solid var(--gray-lt);background:var(--white);font-family:'DM Sans',sans-serif;font-size:0.72rem;font-weight:600;color:var(--gray);cursor:pointer;white-space:nowrap;transition:all .2s}
+    .cat-pill.active{background:var(--purple);border-color:var(--purple);color:#fff}
+
+    /* MAIN SCROLL */
+    main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+    .section{display:none;padding:0.9rem}
+    .section.active{display:block}
+    .sec-title{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--purple-deep);margin-bottom:.9rem;display:flex;align-items:center;gap:8px}
+    .sec-title::after{content:'';flex:1;height:1px;background:linear-gradient(to right,var(--purple-soft),transparent)}
+
+    /* PRODUCT GRID */
+    .product-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+    .pcard{background:var(--white);border-radius:var(--radius);overflow:hidden;box-shadow:0 2px 10px rgba(107,31,168,.07);transition:transform .15s}
+    .pcard:active{transform:scale(.97)}
+
+    /* GALLERY (card) */
+    .gal-wrap{position:relative;overflow:hidden;background:#e8e0f5;cursor:pointer}
+    .gal-img{width:100%;aspect-ratio:1/1;object-fit:cover;display:none}
+    .gal-img.active{display:block}
+    .gal-dots{position:absolute;bottom:5px;left:0;right:0;display:flex;justify-content:center;gap:4px}
+    .gdot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.5)}
+    .gdot.active{background:#fff}
+
+    .pbody{padding:.65rem .75rem .75rem}
+    .pcat{font-size:0.62rem;font-weight:700;color:var(--purple-soft);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.2rem}
+    .pname{font-size:.8rem;font-weight:700;color:var(--text);margin-bottom:.2rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .pprice{font-family:'Playfair Display',serif;font-size:1rem;color:var(--purple);font-weight:700;margin-bottom:.55rem}
+    .btn-see{width:100%;padding:.5rem;background:var(--purple);color:#fff;border:none;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}
+    .btn-see:active{background:var(--purple-deep)}
+
+    /* CART */
+    .cart-empty{text-align:center;padding:3rem 1rem;color:var(--gray)}
+    .cart-empty .ei{font-size:3.5rem;margin-bottom:.5rem}
+    .cart-empty p{font-size:.9rem;font-weight:500}
+    .citem{background:var(--white);border-radius:var(--radius);padding:.85rem;margin-bottom:.55rem;display:flex;align-items:center;gap:.75rem;box-shadow:0 2px 10px rgba(107,31,168,.07)}
+    .ci-img{width:52px;height:52px;object-fit:cover;border-radius:8px;background:var(--gray-lt)}
+    .ci-info{flex:1;min-width:0}
+    .ci-name{font-size:.82rem;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .ci-price{font-size:.8rem;color:var(--purple);font-weight:700;margin-top:2px}
+    .qty-ctrl{display:flex;align-items:center;gap:6px;flex-shrink:0}
+    .qbtn{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--purple-soft);background:#fff;color:var(--purple);font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer}
+    .qnum{font-weight:700;font-size:.9rem;min-width:16px;text-align:center}
+    .cart-summary{background:var(--white);border-radius:var(--radius);padding:1rem;margin-top:.7rem;box-shadow:0 2px 10px rgba(107,31,168,.07)}
+    .total-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:.9rem}
+    .total-lbl{font-size:.88rem;color:var(--gray);font-weight:500}
+    .total-val{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--purple-deep)}
+
+    /* BUTTONS */
+    .btn-green{width:100%;padding:.88rem;background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;border:none;border-radius:var(--radius);font-family:'DM Sans',sans-serif;font-size:.98rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 14px rgba(26,155,92,.3)}
+    .btn-green:active{opacity:.85}
+
+    /* CHECKOUT */
+    .fcard{background:var(--white);border-radius:var(--radius);padding:1.1rem;box-shadow:0 2px 10px rgba(107,31,168,.07);margin-bottom:.85rem}
+    .fcard-title{font-family:'Playfair Display',serif;color:var(--purple-deep);font-size:.95rem;margin-bottom:.9rem;display:flex;align-items:center;gap:6px}
+    .fgrp{margin-bottom:.8rem}
+    .flbl{display:block;font-size:.68rem;font-weight:700;color:var(--purple);margin-bottom:.3rem;text-transform:uppercase;letter-spacing:.5px}
+    .finput,.fselect{width:100%;padding:.72rem .9rem;border:1.5px solid var(--gray-lt);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:.92rem;color:var(--text);background:var(--cream);-webkit-appearance:none}
+    .finput:focus,.fselect:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 3px rgba(107,31,168,.1);background:#fff}
+    .selwrap{position:relative}
+    .selwrap::after{content:'▾';position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--purple);pointer-events:none}
+    .entrega-row{display:flex;gap:.55rem}
+    .ebtn{flex:1;padding:.65rem;border-radius:var(--radius-sm);border:1.5px solid var(--gray-lt);background:#fff;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;color:var(--gray);cursor:pointer;transition:all .2s}
+    .ebtn.active{background:var(--purple);border-color:var(--purple);color:#fff}
+    .ret-info{background:var(--gray-lt);border-radius:var(--radius-sm);padding:.75rem .9rem;font-size:.83rem;color:var(--purple-deep);line-height:1.5}
+
+    /* WHATSAPP FIELD */
+    .wa-field{display:flex;align-items:center;gap:.5rem}
+    .wa-link{display:flex;align-items:center;gap:.4rem;padding:.72rem .9rem;background:#25D366;color:#fff;border-radius:var(--radius-sm);font-size:.85rem;font-weight:700;text-decoration:none;flex-shrink:0}
+
+    /* BOTTOM NAV */
+    .bnav{display:flex;background:var(--white);border-top:1px solid rgba(107,31,168,.08);padding:.45rem 0 calc(.45rem + env(safe-area-inset-bottom));flex-shrink:0}
+    .nitem{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0;cursor:pointer;border:none;background:none;font-family:'DM Sans',sans-serif;font-size:.65rem;color:var(--gray);font-weight:600;position:relative;transition:color .2s}
+    .nitem.active{color:var(--purple)}
+    .nicon{font-size:1.4rem;line-height:1}
+    .nbadge{position:absolute;top:1px;right:calc(50% - 20px);background:var(--pink);color:#fff;font-size:.58rem;font-weight:700;width:15px;height:15px;border-radius:50%;display:none;align-items:center;justify-content:center}
+    .nbadge.show{display:flex}
+
+    /* FOOTER */
+    .foot{background:var(--purple-deep);color:rgba(255,255,255,.7);text-align:center;padding:.6rem 1rem;font-size:.7rem;flex-shrink:0}
+    .foot-slog{font-family:'Playfair Display',serif;font-size:.85rem;color:var(--gold);margin-bottom:1px}
+
+    /* MODAL */
+    .moverlay{position:fixed;inset:0;background:rgba(15,5,30,.7);backdrop-filter:blur(5px);z-index:2000;opacity:0;pointer-events:none;transition:opacity .25s}
+    .moverlay.open{opacity:1;pointer-events:all}
+    .msheet{position:fixed;bottom:0;left:50%;transform:translateX(-50%) translateY(100%);width:100%;max-width:430px;background:var(--cream);border-radius:22px 22px 0 0;z-index:2001;max-height:96dvh;display:flex;flex-direction:column;transition:transform .32s cubic-bezier(.32,1.2,.5,1);overflow:hidden}
+    .msheet.open{transform:translateX(-50%) translateY(0)}
+    .mhandle{width:36px;height:4px;background:#D0C0E8;border-radius:2px;margin:10px auto 6px;flex-shrink:0}
+    .mscroll{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1}
+    /* modal gallery */
+    .mgal{position:relative;background:#111;flex-shrink:0}
+    .mtrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+    .mtrack::-webkit-scrollbar{display:none}
+    .mtrack img{width:100%;flex-shrink:0;scroll-snap-align:start;aspect-ratio:1/1;object-fit:contain;background:#111}
+    .mcounter{position:absolute;bottom:10px;right:12px;background:rgba(0,0,0,.55);color:#fff;font-size:.68rem;font-weight:700;padding:3px 8px;border-radius:20px}
+    .mclose{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.4);border:none;color:#fff;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:5}
+    .mdots{display:flex;justify-content:center;gap:6px;padding:9px 0 4px;background:var(--cream)}
+    .mdots span{width:7px;height:7px;border-radius:50%;background:var(--purple-soft);cursor:pointer;transition:all .2s}
+    .mdots span.active{background:var(--purple);transform:scale(1.3)}
+    /* modal body */
+    .mbody{padding:1rem 1.2rem 2rem}
+    .mbody-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.3rem}
+    .mprice{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;color:var(--purple-deep)}
+    .mcat{font-size:.68rem;font-weight:700;color:var(--purple-soft);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.2rem}
+    .mname{font-size:1rem;font-weight:700;color:var(--text);line-height:1.35;margin-bottom:.9rem}
+    .mdivider{height:1px;background:var(--gray-lt);margin:.8rem 0}
+    .mdesc-lbl{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--purple);margin-bottom:.4rem}
+    .mdesc{font-size:.86rem;color:#444;line-height:1.75;white-space:pre-line}
+    .btn-madd{width:100%;margin-top:1.2rem;padding:.92rem;background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;border:none;border-radius:var(--radius);font-family:'DM Sans',sans-serif;font-size:.98rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 15px rgba(26,155,92,.3)}
+    .btn-madd:active{opacity:.85}
+
+    /* POPUP */
+    .popup-bg{position:fixed;inset:0;background:rgba(15,5,30,.75);z-index:3000;display:flex;align-items:center;justify-content:center;padding:1.5rem;backdrop-filter:blur(4px)}
+    .popup-box{background:#fff;border-radius:20px;padding:1.8rem 1.4rem 1.4rem;max-width:340px;width:100%;text-align:center;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+    .popup-close{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:50%;border:none;background:var(--gray-lt);color:var(--gray);font-size:.9rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .popup-emoji{font-size:2.8rem;margin-bottom:.6rem}
+    .popup-title{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--purple-deep);font-weight:700;margin-bottom:.5rem;line-height:1.3}
+    .popup-sub{font-size:.85rem;color:var(--gray);margin-bottom:1.1rem;line-height:1.5}
+    .popup-btn{width:100%;padding:.8rem;background:linear-gradient(135deg,var(--purple),#9B3FC0);color:#fff;border:none;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:.92rem;font-weight:700;cursor:pointer}
+
+    /* TOAST */
+    .toast{position:fixed;top:75px;left:50%;transform:translateX(-50%) translateY(-8px);background:var(--purple-deep);color:#fff;padding:9px 16px;border-radius:25px;font-size:.8rem;font-weight:600;opacity:0;transition:opacity .25s,transform .25s;z-index:9999;pointer-events:none;white-space:nowrap;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="toast" id="toast"></div>
+
+  <!-- POPUP BOAS-VINDAS -->
+  <div class="popup-bg" id="popup">
+    <div class="popup-box">
+      <button class="popup-close" onclick="closePopup()">✕</button>
+      <div class="popup-emoji">😍</div>
+      <div class="popup-title">Você é de Macapá?</div>
+      <div class="popup-sub">Monte seu carrinho e receba <strong>hoje mesmo!</strong> ✨<br>Entrega rápida para toda Macapá!</div>
+      <button class="popup-btn" onclick="closePopup()">🛍️ Ver o Catálogo</button>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="hdr-top">
+      <span class="store-name">🧞 Lampada Magica</span>
+      <span class="store-badge">Macapá</span>
+    </div>
+    <div class="hdr-catalog">✨ Catálogo Mágico ✨</div>
+    <div class="hdr-sub">⚡ Envie seu pedido em segundos!</div>
+  </header>
+
+  <!-- CATEGORY BAR -->
+  <div class="cat-bar" id="cat-bar">
+    <button class="cat-pill active" data-cat="Todos">🛍️ Todos</button>
+  </div>
+
+  <main id="main">
+    <!-- CATÁLOGO -->
+    <div class="section active" id="sec-catalog">
+      <div class="product-grid" id="product-grid"></div>
+    </div>
+
+    <!-- CARRINHO -->
+    <div class="section" id="sec-cart">
+      <div class="sec-title">🛒 Meu Carrinho</div>
+      <div id="cart-list"></div>
+      <div class="cart-summary" id="cart-summary" style="display:none">
+        <div class="total-row">
+          <span class="total-lbl">Total do pedido</span>
+          <span class="total-val" id="cart-total">R$ 0,00</span>
+        </div>
+        <button class="btn-green" id="btn-checkout">✅ Finalizar Pedido</button>
+      </div>
+    </div>
+
+    <!-- FINALIZAR -->
+    <div class="section" id="sec-checkout">
+      <div class="sec-title">✅ Finalizar Pedido</div>
+
+      <div class="fcard">
+        <div class="fcard-title">👤 Seus Dados</div>
+        <div class="fgrp">
+          <label class="flbl">Nome Completo *</label>
+          <input class="finput" type="text" id="f-nome" placeholder="Seu nome completo" autocomplete="name">
+        </div>
+        <div class="fgrp">
+          <label class="flbl">WhatsApp *</label>
+          <input class="finput" type="tel" id="f-whatsapp" placeholder="(96) 9XXXX-XXXX" autocomplete="tel">
+        </div>
+      </div>
+
+      <div class="fcard">
+        <div class="fcard-title">📦 Entrega ou Retirada</div>
+        <div class="fgrp">
+          <div class="entrega-row">
+            <button class="ebtn active" id="btn-entrega" onclick="setEntrega('entrega')">🛵 Entrega</button>
+            <button class="ebtn" id="btn-retirada" onclick="setEntrega('retirada')">🏪 Retirada</button>
+          </div>
+        </div>
+        <div id="grp-end">
+          <div class="fgrp">
+            <label class="flbl">Endereço de Entrega *</label>
+            <input class="finput" type="text" id="f-end" placeholder="Rua, número, bairro" autocomplete="street-address">
+          </div>
+        </div>
+        <div id="grp-ret" style="display:none">
+          <div class="ret-info">📍 <strong>Av. Amazonas, 57 — Pacoval, Macapá</strong><br><span style="color:var(--gray);font-size:.8rem">Retire após confirmação pelo WhatsApp</span></div>
+        </div>
+      </div>
+
+      <div class="fcard">
+        <div class="fcard-title">💳 Pagamento</div>
+        <div class="fgrp">
+          <label class="flbl">Forma de Pagamento *</label>
+          <div class="selwrap">
+            <select class="fselect" id="f-pag">
+              <option value="">Selecione...</option>
+              <option value="PIX">PIX</option>
+              <option value="Crédito 1x — sem juros">Crédito 1x — sem juros</option>
+              <option value="Crédito 2x — sem juros">Crédito 2x — sem juros</option>
+              <option value="Crédito 3x — sem juros">Crédito 3x — sem juros</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-green" id="btn-wa">📱 Enviar Pedido via WhatsApp</button>
+      <div style="height:1rem"></div>
+    </div>
+  </main>
+
+  <div class="foot">
+    <div class="foot-slog">Seu pedido é uma ordem.</div>
+    <div>Av. Amazonas, 57 Pacoval · Macapá, Amapá</div>
+  </div>
+
+  <nav class="bnav">
+    <button class="nitem active" data-sec="catalog">
+      <span class="nicon">🏪</span>Catálogo
+    </button>
+    <button class="nitem" data-sec="cart">
+      <span class="nicon">🛒</span>Carrinho
+      <span class="nbadge" id="cart-badge">0</span>
+    </button>
+    <button class="nitem" data-sec="checkout">
+      <span class="nicon">✅</span>Finalizar
+    </button>
+  </nav>
+
+  <!-- MODAL PRODUTO -->
+  <div class="moverlay" id="moverlay"></div>
+  <div class="msheet" id="msheet">
+    <div class="mhandle"></div>
+    <div class="mscroll">
+      <div class="mgal">
+        <div class="mtrack" id="mtrack"></div>
+        <div class="mcounter" id="mcounter">1/1</div>
+        <button class="mclose" id="mclose">✕</button>
+      </div>
+      <div class="mdots" id="mdots"></div>
+      <div class="mbody">
+        <div class="mcat" id="mcat"></div>
+        <div class="mbody-top">
+          <div>
+            <div class="mname" id="mname"></div>
+            <div class="mprice" id="mprice"></div>
+          </div>
+        </div>
+        <div class="mdivider"></div>
+        <div class="mdesc-lbl">Descrição do Produto</div>
+        <div class="mdesc" id="mdesc"></div>
+        <button class="btn-madd" id="btn-madd">🛒 Adicionar ao Carrinho</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const PRODUCTS = [{"name": "Luz Led Portátil MagSafe LM19 Ulanzi", "price": 190, "cat": "💡 Iluminação", "desc": "✨ Iluminação profissional no bolso! A Ulanzi LM19 é a solução perfeita para quem grava com smartphone. Fixação magnética MagSafe — encaixa e desencaixa em segundos. Temperatura ajustável de 2500K a 8500K para qualquer ambiente, com CRI ≥95 garantindo cores super fiéis. Estrutura dobrável a mais de 180°, cabe no bolso e vai com você para qualquer lugar.\n\n🔑 Principais Benefícios:\n• Luz natural e profissional em qualquer ambiente\n• Magnético — zero complicação pra fixar\n• Autonomia de até 8h no brilho mínimo\n• Funciona também como suporte para o celular\n\n📐 Especificações:\nModelo: LM19 | Temp: 2500K–8500K | CRI: ≥95\nBateria: 400mAh USB-C | Peso: 62g\nDimensões: 60×70×21mm (dobrada) / 60×130×16mm (aberta)", "imgs": ["https://drive.google.com/thumbnail?id=1Zb6CC55Ndm0TDyDcmxaqe_-pmF7W3I0G&sz=w600-h600", "https://drive.google.com/thumbnail?id=18_T171aQbmf8W58ThnQWj3xH62qmJZDR&sz=w600-h600", "https://drive.google.com/thumbnail?id=17_AZZva2BJuCjsxKt0ZrYihjkCMe-0xJ&sz=w600-h600"]}, {"name": "Barra Led Inflável Magnético ULANZI UA12", "price": 370, "cat": "💡 Iluminação", "desc": "🔥 A luz que expande suas possibilidades! A Ulanzi UA12 é um tubo LED inflável — sim, inflável! — que se transforma em uma barra de luz de 60cm. Perfeita para criar ambientes únicos em fotos e vídeos com seus 12 efeitos de luz predefinidos.\n\n🔑 Principais Benefícios:\n• IP66 — resistente a água e poeira\n• Ímãs N52 ultrafortes para fixar em qualquer metal\n• 12 efeitos criativos prontos pra usar\n• Dobrável — leva na mochila sem ocupar espaço\n\n📐 Especificações:\nModelo: UA12 | Potência: 12W | CRI: 95+\nTemp: 2700K–6500K | Bateria: 2500mAh USB-C\nComprimento expandido: até 60cm | Material: TPU", "imgs": ["https://drive.google.com/thumbnail?id=1QbxCM_U-A8hic_CM7pdxVo1d3IqSm-c3&sz=w600-h600", "https://drive.google.com/thumbnail?id=1RAQAv2t7ps0ewYLaHdw9fNpAg-Mmvb3n&sz=w600-h600", "https://drive.google.com/thumbnail?id=1xr8jP7Alkys6jmWLHN1ufMO3M3973ioO&sz=w600-h600"]}, {"name": "Bastão de Led RGB Magnético Tomate", "price": 148, "cat": "💡 Iluminação", "desc": "🌈 Cor, criatividade e liberdade! O Bastão LED RGB da Tomate transforma qualquer ambiente em estúdio. Fixe com o ímã embutido, encaixe no tripé ou segure na mão — você decide o efeito!\n\n🔑 Principais Benefícios:\n• RGB completo + tonalidades frias e quentes\n• Ímã embutido para fixação rápida\n• Leve e portátil — 29,5cm de pura criatividade\n• Ideal para fotógrafos, videomakers e criadores\n\n📐 Especificações:\nModelo: MLG-118RGB | Potência: 5W\nTemp: 2700K–7500K | Bateria: 40–60min USB-C\nTamanho: 29,5 × 4,5cm | Rosca 1/4\"", "imgs": ["https://drive.google.com/thumbnail?id=1mMazVNKoGbP4eMh1OBpRtbFvzj65lJLE&sz=w600-h600", "https://drive.google.com/thumbnail?id=1zWzRmoxNUTDHZvPcNbcWlcU495dpOVUW&sz=w600-h600", "https://drive.google.com/thumbnail?id=1jTDWcaKXTpoYc9Gtjl__uTo7_SZAjGXL&sz=w600-h600"]}, {"name": "Luz de Preenchimento RGB MLG-159L Tomate", "price": 160, "cat": "💡 Iluminação", "desc": "📸 Qualidade profissional no tamanho de um cartão! A MLG-159L é compacta, potente e faz toda a diferença nas suas produções. RGB colorido para efeitos criativos e luz branca para looks naturais — tudo em um só produto.\n\n🔑 Principais Benefícios:\n• Modos RGB + frio + quente + neutro\n• Encaixe direto em câmeras e smartphones\n• Perfeita para maquiadores, influencers e fotógrafos\n• Ótimo custo-benefício\n\n📐 Especificações:\nModelo: MLG-159 | Potência: 6,5W\nTemp: 2700K–6500K | Bateria: 1800mAh USB-C\nAutonomia: 1,5h | Tamanho: 12×7,3×1,9cm", "imgs": ["https://drive.google.com/thumbnail?id=1awHlPbHn3KkaQpUPah6EUbz_PLoRi-j2&sz=w600-h600", "https://drive.google.com/thumbnail?id=1iUfwlQDoAVSfoDn1E85u4IYEkJSy4EWI&sz=w600-h600"]}, {"name": "Led Ring Light Ulanzi U200 Handheld 20W", "price": 550, "cat": "💡 Iluminação", "desc": "👑 O ring light que os profissionais usam! O Ulanzi U200 entrega 20W de potência bicolor com CRI 96+ e 1100 LUX — luz uniforme, cores reais, resultado incrível. Bateria de 8000mAh que também carrega seu celular!\n\n🔑 Principais Benefícios:\n• 1100 LUX — iluminação de estúdio portátil\n• Bateria PowerBank integrada para carregar o celular\n• 3 sapatas frias para microfone, luz extra e acessórios\n• Suporte para horizontal e vertical\n\n📐 Especificações:\nModelo: U200 | Potência: 20W | CRI: 96+\nTemp: 2500K–8500K | Bateria: 8000mAh USB-C\nAutonomia: 2,5h–10h | Peso: 680g | 25,5×22cm", "imgs": ["https://drive.google.com/thumbnail?id=1wwJepy_6MlTRNqOTBTx4aAD46yNb26l1&sz=w600-h600", "https://drive.google.com/thumbnail?id=1DKpmvliIRcOMs78Kl6PmvEpgpn33CwLU&sz=w600-h600", "https://drive.google.com/thumbnail?id=1gO6snxtbi9yoVPvDfgsCl01qjGrmEGS-&sz=w600-h600"]}, {"name": "Luz de Preenchimento RGB MLG-117RGB Tomate", "price": 160, "cat": "💡 Iluminação", "desc": "🎬 Três suportes, infinitas possibilidades! A MLG-117RGB vem com clipe para celular, encaixe traseiro E suporte de tripé — você escolhe como usar. Com 20 modos de cena e RGB completo, seus vídeos nunca mais serão os mesmos!\n\n🔑 Principais Benefícios:\n• 20 modos de cena para efeitos criativos\n• 3 tipos de suporte inclusos\n• LED indicador de bateria em tempo real\n• Cor ajustável de 3000K a 9900K\n\n📐 Especificações:\nModelo: MLG-117RGB | Potência: 5W\nTemp: 3000K–9900K | Bateria: 1500mAh USB-C\nTamanho: 10,3×7,5×13,5cm", "imgs": ["https://drive.google.com/thumbnail?id=1QSz7MiwAQHam9p6uZNMdMra6ipdskX4R&sz=w600-h600", "https://drive.google.com/thumbnail?id=1CZ3Brszykcq2RyqNZZ8JjfGzzdUHym0m&sz=w600-h600", "https://drive.google.com/thumbnail?id=1NmkbOp9QQBOb-NO1rVQeVRNTZIYMwVDW&sz=w600-h600"]}, {"name": "Luz Led RGB Ulanzi VL49", "price": 164, "cat": "💡 Iluminação", "desc": "⚡ Mini no tamanho, máximo no resultado! O VL49 cabe na palma da mão mas entrega 6W com display LCD, ímã embutido e 13 modos de cena. Compatível com câmeras, tripés, gaiolas e smartphones.\n\n🔑 Principais Benefícios:\n• Display LCD mostra configurações em tempo real\n• Ímã embutido para fixação instantânea\n• 13 modos de cena para efeitos únicos\n• 2000mAh — até 10h de autonomia\n\n📐 Especificações:\nModelo: VL49RGB | Potência: 6W\nTemp: 2500K–9000K | Bateria: 2000mAh USB-C\nAutonomia: 2–10h | Tamanho: 6,6×3cm | Peso: 100g", "imgs": ["https://drive.google.com/thumbnail?id=1gDq5e14uGsBRAI_bqLhD7i2xO5BA2XzJ&sz=w600-h600", "https://drive.google.com/thumbnail?id=1vkgroEonHJya5cBgRtQxTKVN3oJwhbqg&sz=w600-h600", "https://drive.google.com/thumbnail?id=1djTaJxeOXkrGDFX4KcveIkB7LaPk8hO1&sz=w600-h600"]}, {"name": "Teleprompter RT02 Ulanzi com Controle Remoto", "price": 558, "cat": "🎙️ Suporte", "desc": "🎯 Grave olhando direto pra câmera — sem decorar texto! O RT02 é o teleprompter que transforma suas gravações: mais naturalidade, mais confiança, resultado mais profissional. Controle Bluetooth para ajustar a velocidade sem tocar no celular.\n\n🔑 Principais Benefícios:\n• Vidro refletivo invisível na gravação\n• Controle Bluetooth para rolagem do texto\n• Compatível com celular, tablet, câmera e laptop\n• Estrutura dobrável e portátil\n\n📐 Especificações:\nModelo: RT02 | Peso: 465g | Área de leitura: 19×12cm\nClamp: 55–80mm | Entradas: 1/4\" + cold shoe\nMaterial: ABS, PC, vidro e borracha | 18,8×17,8×10,3cm", "imgs": ["https://drive.google.com/thumbnail?id=1zmUz0nznp4vAaya1QDWqbWvQKrpa2cob&sz=w600-h600", "https://drive.google.com/thumbnail?id=1iBi_Jo6eOXDZ1gXPOvPHNwqSOw35byYV&sz=w600-h600", "https://drive.google.com/thumbnail?id=19Tn_gIb4dY7nlAcVl7V_9h1vnFE19R4O&sz=w600-h600"]}, {"name": "Microfone de Lapela J12 ULANZI Sem Fio", "price": 268, "cat": "🎤 Microfones", "desc": "🎤 Liberdade total para criar! O J12 é wireless, plug-and-play e capta sua voz em 360° com qualidade de estúdio. Até 20 metros de alcance e a caixa carregadora funciona como powerbank!\n\n🔑 Principais Benefícios:\n• Plug-and-play — sem configuração, sem app\n• 360° de captação omnidirecional\n• Caixa carregadora como powerbank\n• Latência < 25ms — sem atraso no áudio\n\n📐 Especificações:\nModelo: J12 | Alcance: até 20m | Autonomia: 6h\nLatência: <25ms | Conexão: Lightning ou USB-C\nCompatível: iOS e Android", "imgs": ["https://drive.google.com/thumbnail?id=1Nnh2UCND7y7sI4y1F1y0M2wgoOGu177W&sz=w600-h600", "https://drive.google.com/thumbnail?id=1C6fEynjROoRfCmPTBZeHGPHZJ5sIe7VU&sz=w600-h600", "https://drive.google.com/thumbnail?id=1gsO81LP8-7g4odtGr0gx6AQIV0oxWnjJ&sz=w600-h600"]}, {"name": "Microfone Ulanzi A200 Sem Fio Visor Digital USB-C", "price": 360, "cat": "🎤 Microfones", "desc": "🏆 O menor microfone profissional do mercado! Apenas 6g e entrega 48kHz/24bits de qualidade de estúdio. Sem botões, sem app — emparelha automático. 30 horas de gravação com o estojo carregador!\n\n🔑 Principais Benefícios:\n• 30 horas de gravação com o case carregador\n• Visor digital mostra bateria em tempo real\n• 100m de alcance sem obstáculos\n• Cancelamento de ruído inteligente\n\n📐 Especificações:\nModelo: A200 | SPL: 120dB | Amostragem: 48kHz/24bits\nS/N: 75dB | Alcance: 100m | Carga: 1,5h\nConexão: USB-C | Peso: 6g", "imgs": ["https://drive.google.com/thumbnail?id=10e7a-mmA3YqKvjvDqbpMzExkllRzw6oj&sz=w600-h600", "https://drive.google.com/thumbnail?id=1F1n8S0IcoGGOZYBDwgos53R0juImJRSX&sz=w600-h600", "https://drive.google.com/thumbnail?id=1ayaHjEJUHcR3OPK59wmmgRHgAzK60oRx&sz=w600-h600"]}, {"name": "Suporte Magnético MagSafe Para Celular Ulanzi MA35", "price": 200, "cat": "🎙️ Suporte", "desc": "📱 Transforme seu celular numa câmera profissional! O MA35 tem conexão MagSafe, punho ergonômico antiderrapante, sapatas frias para luz e microfone, e controle Bluetooth incluso. Setup completo em segundos!\n\n🔑 Principais Benefícios:\n• MagSafe + grampo universal — funciona em qualquer celular\n• Controle Bluetooth para captura à distância\n• Espelho traseiro para enquadramento perfeito\n• Roscas 1/4\" compatível com tripés\n\n📐 Especificações:\nModelo: MA35 | Conexão: MagSafe + grampo universal\nSapatas frias: 2 | Rosca: 1/4\"\nControle Bluetooth incluso | Espelho traseiro", "imgs": ["https://drive.google.com/thumbnail?id=1p89GicOXKATK9y-LXoLdDcK4Bv80Tb7y&sz=w600-h600", "https://drive.google.com/thumbnail?id=1bd-7uS7GOio2QhCGxdPJkAjBtxwLBD3x&sz=w600-h600"]}, {"name": "Bastão Tripé Selfie MZP-307 Tomate", "price": 78, "cat": "🎙️ Suporte", "desc": "🤳 Selfie perfeita toda vez! O MZP-307 é compacto, tem rotação 360° e controle Bluetooth removível — tire fotos à distância com um clique. Também funciona como suporte para câmeras!\n\n🔑 Principais Benefícios:\n• Controle Bluetooth removível até 10 metros\n• Rotação 360° para qualquer ângulo\n• Base tripé integrada\n• Extensível de 10cm a 25cm\n\n📐 Especificações:\nModelo: MZP-307 | Extensão: 10–25cm\nBT: 4.2 | Bateria: CR1632 3V\nMaterial: Plástico + liga de alumínio", "imgs": ["https://drive.google.com/thumbnail?id=1FjM6BwwQnmKv9Fl8QNQP7iZN47qAzm1M&sz=w600-h600", "https://drive.google.com/thumbnail?id=1RSa3hbiBY4Sc-johSQnzo8mXCBDhlr-d&sz=w600-h600"]}, {"name": "Kit Gravação Gaiola com Iluminação MTG-3333 Tomate", "price": 158, "cat": "🎙️ Suporte", "desc": "🎬 Setup completo numa caixa só! A Gaiola MTG-3333 vem com tripé, luz LED e microfone — tudo pronto para você gravar agora. Encaixe até 3 acessórios ao mesmo tempo!\n\n🔑 Principais Benefícios:\n• Luz LED + microfone inclusos\n• Suporte para até 3 acessórios simultâneos\n• Uso na mão ou em tripé\n• Ideal para quem está começando\n\n📐 Especificações:\nModelo: MTG-3333 | LED: 5W 6500K\nMicrofone: Mono P2 | Tripé ajustável incluso\nSuportes: universal para celular", "imgs": ["https://drive.google.com/thumbnail?id=14o6_jL7M5V4DCRQPcz1qjjafZZlOveBS&sz=w600-h600", "https://drive.google.com/thumbnail?id=12Lum0Bpyqkr7S4cqXskLDV3yXImZ640I&sz=w600-h600", "https://drive.google.com/thumbnail?id=15l1Frg-gIsyl3dWjdapN0GmtadzHqFlb&sz=w600-h600"]}, {"name": "Bastão Tripé Selfie Com Luz e Bluetooth ZP13", "price": 140, "cat": "🎙️ Suporte", "desc": "✨ Selfie com luz — porque iluminação faz toda diferença! O ZP13 tem LED recarregável lateral, controle Bluetooth, rotação 360° e chega a 116cm de altura. Leve e resistente em ABS + aço inox!\n\n🔑 Principais Benefícios:\n• Luz LED lateral recarregável inclusa\n• Controle Bluetooth até 10 metros\n• 116cm de altura para angulos incríveis\n• Rotação 360°\n\n📐 Especificações:\nModelo: ZP13 | Altura: até 116cm\nPeso: 285g | Material: ABS + aço inoxidável\nBluetooth incluso | Carregamento: Micro USB", "imgs": ["https://drive.google.com/thumbnail?id=10xoQLlA8ahk_l7UO_1L36_t2ksVjM0fJ&sz=w600-h600", "https://drive.google.com/thumbnail?id=1yJ3RztupOLIiSNIa9dqPDJ2HNK5UTXkD&sz=w600-h600", "https://drive.google.com/thumbnail?id=1jqfMovPBDFo9C58Q4-MxetIJ28Y2jYt1&sz=w600-h600"]}, {"name": "Bastão Selfie Tripé 2,15m MZP-310 Tomate", "price": 215, "cat": "🎙️ Suporte", "desc": "📏 2,15 metros de alcance para fotos épicas! O MZP-310 é o bastão selfie mais alto do mercado — leve com 446g, com tripé integrado e controle Bluetooth. Perfeito para grupos, viagens e lives!\n\n🔑 Principais Benefícios:\n• 2,15m de altura — grupos e paisagens incríveis\n• Tripé integrado para estabilidade total\n• Controle Bluetooth destacável\n• Rotação 360°\n\n📐 Especificações:\nModelo: MZP-310 | Altura máx: 2,15m\nPeso: 446g | Material: alumínio + ABS\nBluetooth: CR1632 | Rotação: 360°", "imgs": ["https://drive.google.com/thumbnail?id=1WLiAL54Pmr4UYT5r1OqS4VJTq9r5my0-&sz=w600-h600", "https://drive.google.com/thumbnail?id=1FFepa-fw1EHdZp8GIWW_rOKiPL9TEZQ-&sz=w600-h600"]}, {"name": "Bastão Selfie Quadripé 1,8m MZP-305 Tomate", "price": 190, "cat": "🎙️ Suporte", "desc": "🏆 Estabilidade de quadripé em qualquer superfície! O MZP-305 combina bastão selfie, tripé E quadripé em um produto só. De 33cm a 1,8m, com controle Bluetooth e rotação 360°.\n\n🔑 Principais Benefícios:\n• Quadripé embutido — estabilidade total\n• De 33cm a 1,8m de altura\n• Suporte para celulares de 65mm a 100mm\n• Controle Bluetooth removível\n\n📐 Especificações:\nModelo: MZP-305 | Altura: 33cm–1,8m\nPeso: ~500g | Material: alumínio + ABS\nSuporte: 65–100mm | Rotação: 360°", "imgs": ["https://drive.google.com/thumbnail?id=1EzYizaZX_hp7XKcqc2mYxHtxICZmqZOf&sz=w600-h600", "https://drive.google.com/thumbnail?id=1OS4HEtz7uVAa2rzo_XYogPlQkBSVQZw5&sz=w600-h600", "https://drive.google.com/thumbnail?id=1a1qtHX3Q7hQ6lsU7gL2HkcGGpIc7dNks&sz=w600-h600"]}, {"name": "Microfone de Lapela Magnético Duplo Fam Bell M2", "price": 220, "cat": "🎤 Microfones", "desc": "🎤 Dois microfones, uma conversa — sem fio! O FAM Bell M2 tem fixação magnética discreta, cancelamento de ruído e case com visor LED. 30 metros de alcance e 5 horas de autonomia.\n\n🔑 Principais Benefícios:\n• Duplo microfone — perfeito para entrevistas\n• Fixação magnética — sem clipes, sem complicação\n• Case com LED mostra carga em tempo real\n• Cancelamento de ruído integrado\n\n📐 Especificações:\nModelo: M2 | Alcance: 30m | Autonomia: 5h\nCase: 300mAh | Conexão: Tipo-C\nCompatível com a maioria dos smartphones", "imgs": ["https://drive.google.com/thumbnail?id=1PDVA3m6I4yMsxcGQhVevW159_CVjn53d&sz=w600-h600", "https://drive.google.com/thumbnail?id=1EpTV1jRwpbgt3CadsfR6yEIa9GgkWuVd&sz=w600-h600", "https://drive.google.com/thumbnail?id=1i_BCKXUAdQ5WRODE24xf9xfpHSmbN57b&sz=w600-h600"]}, {"name": "Powerbank 20000mAh A'Gold BTE-81A com Cabos Embutidos", "price": 168, "cat": "🔋 Power Bank", "desc": "🔋 Nunca mais fique sem bateria! O BTE-81A tem 20.000mAh e todos os cabos embutidos — Lightning, USB-C e Micro USB. Sem fios extras, sem confusão. Carrega 3.1A de saída!\n\n🔑 Principais Benefícios:\n• Cabos Lightning + USB-C + Micro USB embutidos\n• 20.000mAh — carrega seu celular várias vezes\n• Leve e compacto para o dia a dia\n• Saída 3.1A para carregamento rápido\n\n📐 Especificações:\nModelo: BTE-81A | Capacidade: 20000mAh 74Wh\nSaída: 5V/3.1A | Entrada: USB + Tipo-C\nDimensões: 14,5×6,8×3cm | Peso: 415g", "imgs": ["https://drive.google.com/thumbnail?id=1L47Rf-4e2rdpMxG39gv6ggeU_BSJd41q&sz=w600-h600", "https://drive.google.com/thumbnail?id=1j5_O-bIMhDprIKxFL_CBmGbbXLO_ieA2&sz=w600-h600"]}, {"name": "Powerbank Magnético por Indução 10000mAh A'Gold BTE-26", "price": 165, "cat": "🔋 Power Bank", "desc": "⚡ Carregamento sem fio — só apoiar e carregar! O BTE-26 tem indução magnética (compatível QI), turbo por USB e 10.000mAh. Cabos Lightning e USB-C embutidos. Proteção total contra superaquecimento!\n\n🔑 Principais Benefícios:\n• Carregamento por indução sem fios\n• 15W sem fio + 22,5W com cabo\n• Cabos Lightning + USB-C embutidos\n• Proteção contra superaquecimento e sobrecarga\n\n📐 Especificações:\nModelo: BTE-26 | Capacidade: 10000mAh 37Wh\nSem fio: 15W | Com cabo: até 22,5W\nTamanho: 14×7cm | Peso: 240g", "imgs": ["https://drive.google.com/thumbnail?id=1ofyPNT4Ka-tZy5WhnGuV5bvjOdyhJQvK&sz=w600-h600", "https://drive.google.com/thumbnail?id=1_3hk-aMlsPJDKsbXw0yTWzidP22pVPpL&sz=w600-h600"]}, {"name": "Game Stick Retrô 4K HDMI +10000 Jogos", "price": 290, "cat": "🎮 Game", "desc": "🎮 +10.000 jogos clássicos numa memória só! Street Fighter, Mario, Sonic, Dragon Ball, Mortal Kombat, Metal Slug e muito mais! Plug and Play — conectou na TV, é só jogar. 2 controles sem fio inclusos!\n\n🔑 Principais Benefícios:\n• +10.000 jogos — PS1, SNES, Atari, GBA e mais\n• 2 controles wireless 2.4GHz inclusos\n• Salve o progresso e continue depois\n• Plug and Play — sem instalação\n\n📐 Especificações:\nConexão: HDMI até 4K | Processador: Dual-Core Cortex-A7\nControles: 2x wireless 2.4GHz | Alimentação: USB\nCompatível: PS1, Atari, GBA, MAME, SFC, FC e mais", "imgs": ["https://drive.google.com/thumbnail?id=1N_Hjdo0L_9iabehhUTeupWnIMxjNY8Xt&sz=w600-h600", "https://drive.google.com/thumbnail?id=1qGVfL3ZaJL_g30dFjU4cjFhytomQi5iD&sz=w600-h600", "https://drive.google.com/thumbnail?id=1FY1hdAYWxRQTBxk_uz5QIoJ4LRR7mobh&sz=w600-h600"]}, {"name": "Mini Impressora Térmica Bluetooth Gatinho Rosa", "price": 148, "cat": "🖨️ Impressora", "desc": "🐱 Imprima onde quiser — sem tinta, sem fio! A mini impressora gatinho é fofa, prática e usa tecnologia térmica — leva para qualquer lugar na bolsa. Conecta via Bluetooth com qualquer celular!\n\n🔑 Principais Benefícios:\n• Sem tinta — tecnologia térmica econômica\n• Wireless via Bluetooth 5.1\n• Compacta — cabe na bolsa\n• Perfeita para fotos, textos e lembretes\n\n📐 Especificações:\nLargura do papel: 58mm | BT: 5.1\nBateria: 12000mAh 3,7V | Alimentação: 5V/1A USB\nMétodo: Linha Térmica (preto e branco)", "imgs": ["https://drive.google.com/thumbnail?id=1BEqdFJ9r0NKy3wuZWkzxocA2jBMq6A3J&sz=w600-h600", "https://drive.google.com/thumbnail?id=1RE-GQFYwQ9EfSVW9lLRgppVJBPLXV3jW&sz=w600-h600", "https://drive.google.com/thumbnail?id=1ZsollDB8-lyrk2S2MpbFxdAicgdsmKOW&sz=w600-h600"]},
+{"name": "Fone Bluetooth TWS500 Condução Óssea KIMASTER", "price": 136, "cat": "🎧 Fones", "desc": "🎧 Fones de condução óssea — ouça sua música mantendo total consciência do ambiente!\n\nPerfeitos para corrida, ciclismo e atividades ao ar livre. Som transmitido pelos ossos sem bloquear os ouvidos.\n\n🔑 Principais Benefícios:\n• Tecnologia de condução óssea\n• Bluetooth 5.3 estável\n• Até 21 horas de autonomia (fone + case)\n• Leve (50g) e super confortável\n\n📐 Especificações:\nBT: 5.3 | Resposta: 20Hz–20kHz | USB-C", "imgs": ["https://drive.google.com/thumbnail?id=15XwCO-XOAcLZhyVWWTG6Kgxx-7X0qMV2&sz=w600-h600", "https://drive.google.com/thumbnail?id=1zl8QJz8Z6Lj6zk537wEHUFAedp3p4TPE&sz=w600-h600", "https://drive.google.com/thumbnail?id=1tkVbmHVcOYYHRIwZtbiF5cLYcqlZZXq5&sz=w600-h600"]},
+{"name": "Headphone Bluetooth Get Go", "price": 98, "cat": "🎧 Fones", "desc": "🎧 Headphone Bluetooth Get Go — Praticidade e conforto para o dia a dia!\n\nAté 12 horas de música, Bluetooth 5.4, microfone integrado e controles no fone. Ideal para ouvir música, podcasts ou atender chamadas.\n\n🔑 Principais Benefícios:\n• 12h de autonomia\n• Bluetooth 5.4 com alcance de 10m\n• Entrada auxiliar P2 + suporte microSD\n• Leve e ergonômico\n\n📐 Especificações:\nDrivers 40mm | BT 5.4 | USB-C | Peso: 139g", "imgs": ["https://drive.google.com/thumbnail?id=1XxNQtnl_VOxMuvc3f6nkNbB-jyLIlBzf&sz=w600-h600", "https://drive.google.com/thumbnail?id=1pL8fkmTfPc1xgdOIxYeUVfZ1PTNP7M3X&sz=w600-h600", "https://drive.google.com/thumbnail?id=1ALsVMdkVMiG2jR2NT4eSyhL55qi0rAA9&sz=w600-h600"]},
+{"name": "Headphone Bluetooth K9 KIMASTER", "price": 146, "cat": "🎧 Fones", "desc": "🎧 Headphone Bluetooth K9 — Som de qualidade com liberdade total!\n\nDesign dobrável, controles integrados, rádio FM e entrada para cartão microSD. Perfeito para uso diário e exercícios.\n\n🔑 Principais Benefícios:\n• Bluetooth 5.0\n• Microfone embutido para chamadas\n• Bateria de até 8 horas\n• Alças ajustáveis e espumas confortáveis\n\n📐 Especificações:\nBT: 5.0 | Drivers 40mm | FM Radio | P2 + microSD", "imgs": ["https://drive.google.com/thumbnail?id=1AAOUCTm248A8tf--sjlCoMNVyG5CCNCu&sz=w600-h600", "https://drive.google.com/thumbnail?id=1QXyERg6zCfbtW7_YROeSdOWQX89SyHB0&sz=w600-h600", "https://drive.google.com/thumbnail?id=1J1zKQcr7W__uC0S7bCqVpULOXtkSbeNz&sz=w600-h600"]},
+{"name": "Headphone Bluetooth GT GO GOLDENTEC", "price": 106, "cat": "🎧 Fones", "desc": "🎧 Headphone Bluetooth GT GO Goldentec — Graves potentes e conforto prolongado!\n\nBluetooth 5.3, 12 horas de reprodução, microfone para chamadas e design ergonômico com espumas em couro vegetal.\n\n🔑 Principais Benefícios:\n• 12 horas de autonomia\n• Bluetooth 5.3 estável\n• Controles laterais intuitivos\n• Som equilibrado com graves marcantes\n\n📐 Especificações:\nDrivers 40mm | BT 5.3 | Alcance 10m | USB-C | Peso: 139g", "imgs": ["https://drive.google.com/thumbnail?id=1g0aUExBxe2aSJqSE1DYlFBpQ8nglRKNz&sz=w600-h600", "https://drive.google.com/thumbnail?id=1nw9b1MnRe9W3wA2nAjmJEuGMZQBRWQLj&sz=w600-h600", "https://drive.google.com/thumbnail?id=14GtwO6TieCGEnw18aAnboLC6OH1aVrIH&sz=w600-h600"]},
+{"name": "Headphone Bluetooth FAM 40H A067", "price": 186, "cat": "🎧 Fones", "desc": "🎧 Headphone Bluetooth FAM A067 — Isolamento acústico e longa duração!\n\nAté 40 horas de bateria, design dobrável, microfone integrado e excelente conforto com almofadas macias.\n\n🔑 Principais Benefícios:\n• Bateria de até 40 horas (80% volume)\n• Bluetooth 5.0\n• Bom isolamento de ruído\n• Dobrável e portátil\n\n📐 Especificações:\nDrivers 40mm | BT 5.0 | Alcance 10m | Peso: 340g", "imgs": ["https://drive.google.com/thumbnail?id=1jVVW34cs_NJJgpg2Csqg7pDeNi8KKvFZ&sz=w600-h600", "https://drive.google.com/thumbnail?id=1Bj5TYRpbQZvK5L4-rq0WZ9iZZPCxEcic&sz=w600-h600", "https://drive.google.com/thumbnail?id=1-PH96Hc2C1hu4ifcywN7DVX1r5tj0bGb&sz=w600-h600"]},
+{"name": "Headphone Bluetooth Fancy OMNIA", "price": 180, "cat": "🎧 Fones", "desc": "🎧 Headphone Bluetooth Fancy OMNIA — Áudio premium com graves potentes!\n\nBluetooth 5.0 de última geração com alta fidelidade sonora. Agudos definidos e graves super potentes para uma experiência imersiva.\n\n🔑 Principais Benefícios:\n• Som de alta qualidade\n• Conexão Bluetooth rápida e estável\n• Design moderno e confortável\n\n📐 Especificações:\nBluetooth 5.0 | Drivers de alta performance", "imgs": ["https://drive.google.com/thumbnail?id=148VPAd5QjrCENqPKDhRyCttbmLKB3erX&sz=w600-h600", "https://drive.google.com/thumbnail?id=1E3Oyb1-US6FeiEK5vfv1P7SZUX06jiLb&sz=w600-h600", "https://drive.google.com/thumbnail?id=165okZFlIupbo88s4CXq4fN9e_kISZJ4K&sz=w600-h600"]},
+{"name": "Headphone Bluetooth KAIDI KNC4213", "price": 174, "cat": "🎧 Fones", "desc": "🎧 Fone Bluetooth KAIDI KNC4213 TWS — Até 90 horas de uso!\n\nFones TWS com estojo de carregamento, som Hi-Fi, redução de ruído passiva e controles touch. IPX4 resistente a suor.\n\n🔑 Principais Benefícios:\n• Autonomia incrível de até 90h\n• Controles touch intuitivos\n• Microfone para chamadas claras\n• Design leve e ergonômico\n\n📐 Especificações:\nBT 5.4 | IPX4 | Estojo 300mAh | USB-C", "imgs": ["https://drive.google.com/thumbnail?id=1uqAzT9d04Pf50MEDyw4hLsZVullftXUe&sz=w600-h600", "https://drive.google.com/thumbnail?id=1xTjPE1D4gpJKOzi7gcOQb6DrgI65Wuxh&sz=w600-h600", "https://drive.google.com/thumbnail?id=1CUAIvaOVqYrxhxBNd18Iv_9Pz3dgbDZ_&sz=w600-h600"]},
+{"name": "Fone de Ouvido Bluetooth A’Gold FN-B40", "price": 130, "cat": "🎧 Fones", "desc": "🎧 Fone Bluetooth A’Gold FN-B40 Pro+ — Redução de ruído e conforto premium!\n\nDesign moderno, proteção IPX contra água e redução de ruído para áudio cristalino em qualquer lugar.\n\n🔑 Principais Benefícios:\n• Redução de ruído ativa\n• IPX à prova d’água\n• Até 6 horas de música\n• Acabamento anti-impressão digital\n\n📐 Especificações:\nBT | Alcance 10m | Bateria 400mAh | USB-C", "imgs": ["https://drive.google.com/thumbnail?id=1GxkmiCKaGLeEwlr3lDv9aJ3wOCiK3PDP&sz=w600-h600", "https://drive.google.com/thumbnail?id=13GfnyRemuu3ZU5rQ2hpzXUBMoajf1a38&sz=w600-h600", "https://drive.google.com/thumbnail?id=1lc-DsntjsxTZChAmHlt2cqndPbqEUBX2&sz=w600-h600"]},
+{"name": "Fone Bluetooth Esportivo A'Gold Fn-BT33", "price": 118, "cat": "🎧 Fones", "desc": "🎧 Fone Bluetooth Esportivo A'Gold Fn-BT33 — Condução óssea em formato brinco!\n\nDesign inovador tipo brinco, super leve (4g cada) e confortável para esportes. Condução óssea + segurança no trânsito.\n\n🔑 Principais Benefícios:\n• Design discreto e moderno\n• Condução óssea para segurança\n• Resistente à água\n• Microfone e controles integrados\n\n📐 Especificações:\nBT | Bateria 30mAh (fone) | Case incluso | USB-C", "imgs": ["https://drive.google.com/thumbnail?id=1uhYUif-1H8Ql6-NHd_-zN8YFD2btPExH&sz=w600-h600", "https://drive.google.com/thumbnail?id=12O58pFXMD-cD4sBdORHwnfF9RQFu5iIn&sz=w600-h600", "https://drive.google.com/thumbnail?id=1LEUxkK__OFj72V85FGGifz1Z9NtVjOGc&sz=w600-h600"]},
+{"name": "Fone Gamer Bluetooth A’Gold FN-B48 TWS", "price": 148, "cat": "🎧 Fones", "desc": "🎧 Fone Gamer TWS A’Gold FN-B48 — Baixa latência para jogos!\n\nBluetooth 5.4, design gamer, microfone claro e até 8 horas de uso. Perfeito para games e música.\n\n🔑 Principais Benefícios:\n• Modo jogo com baixa latência\n• Controles touch\n• Estojo de carregamento\n• Som HiFi\n\n📐 Especificações:\nBT 5.4 | Bateria fone 50mAh | Estojo 500mAh | USB-C", "imgs": ["https://drive.google.com/thumbnail?id=1M6vZwO_p2Kor0qmb9z__BZxdvdBpFyIl&sz=w600-h600", "https://drive.google.com/thumbnail?id=1X-ipiyJh8rKeddrAP2tu4bdf-c_uJgO9&sz=w600-h600", "https://drive.google.com/thumbnail?id=15WKJVT0lVjq-uyOf7AYmiUxbMdG0gsTx&sz=w600-h600"]},
+{"name": "Fone Gamer Bluetooth TWS FN-B23 A'Gold", "price": 138, "cat": "🎧 Fones", "desc": "🎧 Fone Gamer TWS FN-B23 5.3 HiFi A'Gold — Imersão total em jogos!\n\nBluetooth 5.3 com baixa latência (50ms), efeitos sonoros 360°, iluminação LED e IPX4 resistente a suor.\n\n🔑 Principais Benefícios:\n• Latência ultra baixa para games\n• Áudio HiFi 360°\n• Iluminação LED gamer\n• Resistência a suor\n\n📐 Especificações:\nBT 5.3 | IPX4 | Até 7h uso | USB-C", "imgs": ["https://drive.google.com/thumbnail?id=1lR48pHwpEPQox6s14bojjZytUU2ff16g&sz=w600-h600", "https://drive.google.com/thumbnail?id=1E2WuvF9fDGEwhkhiVlBOKppy07toQ3AM&sz=w600-h600", "https://drive.google.com/thumbnail?id=1YTn-9Q0Jhuf_Xi27m-ny_hx7zQRxrf9K&sz=w600-h600"]}];
+
+// ── CATEGORIES ────────────────────────────────────────────────
+const cats = ['Todos', ...new Set(PRODUCTS.map(p => p.cat))];
+const catBar = document.getElementById('cat-bar');
+cats.forEach(c => {
+  if (c === 'Todos') return;
+  const btn = document.createElement('button');
+  btn.className = 'cat-pill';
+  btn.dataset.cat = c;
+  btn.textContent = c;
+  catBar.appendChild(btn);
+});
+let activeCat = 'Todos';
+catBar.querySelectorAll('.cat-pill').forEach(btn => {
+  btn.addEventListener('click', () => {
+    activeCat = btn.dataset.cat;
+    catBar.querySelectorAll('.cat-pill').forEach(b => b.classList.toggle('active', b.dataset.cat === activeCat));
+    renderCatalog();
+  });
+});
+
+// ── RENDER CATALOG ────────────────────────────────────────────
+function renderCatalog() {
+  const grid = document.getElementById('product-grid');
+  const visible = activeCat === 'Todos' ? PRODUCTS : PRODUCTS.filter(p => p.cat === activeCat);
+  grid.innerHTML = visible.map(p => {
+    const pidx = PRODUCTS.indexOf(p);
+    const imgHtml = p.imgs.length
+      ? p.imgs.map((src,i) => `<img class="gal-img${i===0?' active':''}" src="${src}" alt="${p.name}" loading="lazy">`).join('')
+      : `<div style="width:100%;aspect-ratio:1/1;background:var(--gray-lt);display:flex;align-items:center;justify-content:center;font-size:2.5rem">🔦</div>`;
+    const dotsHtml = p.imgs.length > 1
+      ? `<div class="gal-dots">${p.imgs.map((_,i)=>`<span class="gdot${i===0?' active':''}">`).join('')+'</span>'.repeat(p.imgs.length)}</div>`
+      : '';
+    return `<div class="pcard">
+      <div class="gal-wrap" data-pidx="${pidx}" data-cur="0">
+        ${imgHtml}${dotsHtml}
+      </div>
+      <div class="pbody">
+        <div class="pcat">${p.cat}</div>
+        <div class="pname">${p.name}</div>
+        <div class="pprice">R$ ${p.price.toFixed(2).replace('.',',')}</div>
+        <button class="btn-see" data-pidx="${pidx}">🔍 Ver Detalhes</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Swipe on card gallery
+  grid.querySelectorAll('.gal-wrap').forEach(wrap => {
+    let sx = 0;
+    wrap.addEventListener('touchstart', e => sx = e.touches[0].clientX, {passive:true});
+    wrap.addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].clientX - sx;
+      if (Math.abs(dx) < 30) return;
+      const p = PRODUCTS[parseInt(wrap.dataset.pidx)];
+      if (p.imgs.length < 2) return;
+      let cur = parseInt(wrap.dataset.cur);
+      cur = dx < 0 ? Math.min(cur+1,p.imgs.length-1) : Math.max(cur-1,0);
+      wrap.dataset.cur = cur;
+      wrap.querySelectorAll('.gal-img').forEach((img,i) => img.classList.toggle('active',i===cur));
+      wrap.querySelectorAll('.gdot').forEach((d,i) => d.classList.toggle('active',i===cur));
+    });
+  });
+
+  grid.querySelectorAll('.btn-see').forEach(btn =>
+    btn.addEventListener('click', () => openModal(parseInt(btn.dataset.pidx)))
+  );
+  grid.querySelectorAll('.gal-wrap').forEach(wrap =>
+    wrap.addEventListener('click', () => openModal(parseInt(wrap.dataset.pidx)))
+  );
+}
+
+// ── CART ──────────────────────────────────────────────────────
+let cart = [];
+
+function updateBadge() {
+  const n = cart.reduce((s,i) => s+i.qty, 0);
+  const b = document.getElementById('cart-badge');
+  b.textContent = n;
+  b.classList.toggle('show', n > 0);
+}
+
+function addToCart(pidx) {
+  const p = PRODUCTS[pidx];
+  const ex = cart.find(i => i.pidx===pidx);
+  if (ex) ex.qty++;
+  else cart.push({pidx, name:p.name, price:p.price, img:p.imgs[0]||'', qty:1});
+  updateBadge();
+  showToast('🛒 ' + p.name.split(' ').slice(0,3).join(' ') + ' adicionado!');
+}
+
+function renderCart() {
+  const list = document.getElementById('cart-list');
+  const summary = document.getElementById('cart-summary');
+  if (!cart.length) {
+    list.innerHTML = '<div class="cart-empty"><div class="ei">🛒</div><p>Seu carrinho está vazio</p></div>';
+    summary.style.display='none'; return;
+  }
+  let total = 0;
+  list.innerHTML = cart.map((item,i) => {
+    total += item.price * item.qty;
+    return `<div class="citem">
+      ${item.img ? `<img class="ci-img" src="${item.img}" alt="${item.name}">` : '<div class="ci-img" style="display:flex;align-items:center;justify-content:center;font-size:1.5rem">🔦</div>'}
+      <div class="ci-info">
+        <div class="ci-name">${item.name}</div>
+        <div class="ci-price">R$ ${(item.price*item.qty).toFixed(2).replace('.',',')}</div>
+      </div>
+      <div class="qty-ctrl">
+        <button class="qbtn" onclick="chgQty(${i},-1)">−</button>
+        <span class="qnum">${item.qty}</span>
+        <button class="qbtn" onclick="chgQty(${i},1)">+</button>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('cart-total').textContent = 'R$ '+total.toFixed(2).replace('.',',');
+  summary.style.display='block';
+}
+
+function chgQty(i,d) {
+  cart[i].qty+=d;
+  if(cart[i].qty<=0) cart.splice(i,1);
+  updateBadge(); renderCart();
+}
+
+// ── NAV ───────────────────────────────────────────────────────
+function navigate(sec) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-'+sec).classList.add('active');
+  document.querySelectorAll('.nitem').forEach(n => n.classList.toggle('active',n.dataset.sec===sec));
+  if(sec==='cart') renderCart();
+}
+document.querySelectorAll('.nitem').forEach(btn =>
+  btn.addEventListener('click', () => navigate(btn.dataset.sec))
+);
+
+// ── ENTREGA ───────────────────────────────────────────────────
+let tipoEntrega='entrega';
+function setEntrega(t) {
+  tipoEntrega=t;
+  document.getElementById('btn-entrega').classList.toggle('active',t==='entrega');
+  document.getElementById('btn-retirada').classList.toggle('active',t==='retirada');
+  document.getElementById('grp-end').style.display=t==='entrega'?'block':'none';
+  document.getElementById('grp-ret').style.display=t==='retirada'?'block':'none';
+}
+
+// ── CHECKOUT ──────────────────────────────────────────────────
+document.getElementById('btn-checkout').addEventListener('click', () => {
+  if(!cart.length) { showToast('⚠️ Carrinho vazio!'); return; }
+  navigate('checkout');
+});
+
+document.getElementById('btn-wa').addEventListener('click', () => {
+  const nome = document.getElementById('f-nome').value.trim();
+  const whats = document.getElementById('f-whatsapp').value.trim();
+  const end   = document.getElementById('f-end').value.trim();
+  const pag   = document.getElementById('f-pag').value;
+  if(!nome)  { showToast('⚠️ Informe seu nome!'); return; }
+  if(!whats) { showToast('⚠️ Informe seu WhatsApp!'); return; }
+  if(tipoEntrega==='entrega'&&!end) { showToast('⚠️ Informe o endereço!'); return; }
+  if(!pag)   { showToast('⚠️ Selecione o pagamento!'); return; }
+  if(!cart.length) { showToast('⚠️ Carrinho vazio!'); return; }
+
+  let total=0;
+  let msg='🎉 *Pedido Recebido - Lâmpada Mágica Macapá* ✨\n';
+  msg+='─────────────────────\n\n';
+  msg+=`👤 *Cliente:* ${nome}\n`;
+  msg+=`📱 *WhatsApp:* ${whats}\n`;
+  msg+= tipoEntrega==='entrega'
+    ? `🛵 *Entrega:* ${end}\n`
+    : `🏪 *Retirada:* Av. Amazonas, 57 — Pacoval, Macapá\n`;
+  msg+=`💳 *Pagamento:* ${pag}\n`;
+  msg+='\n🛒 *Itens do Pedido:*\n';
+  msg+='─────────────────────\n';
+  cart.forEach(item => {
+    const sub=item.price*item.qty;
+    total+=sub;
+    msg+=`• ${item.name}\n  Qtd: ${item.qty} × R$ ${item.price.toFixed(2).replace('.',',')} = R$ ${sub.toFixed(2).replace('.',',')}\n`;
+  });
+  msg+='─────────────────────\n';
+  msg+=`💰 *Total: R$ ${total.toFixed(2).replace('.',',')}*\n\n`;
+  msg+='😍 *Parabéns! Agora é só aguardar nosso atendente para confirmar os detalhes e separar tudo rapidinho pra você ❤️*';
+
+  window.open('https://api.whatsapp.com/send?phone=5596991214410&text='+encodeURIComponent(msg),'_blank');
+  cart=[]; updateBadge();
+  ['f-nome','f-whatsapp','f-end'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-pag').value='';
+  navigate('catalog');
+  showToast('✅ Pedido enviado com sucesso!');
+});
+
+// ── MODAL ─────────────────────────────────────────────────────
+let curPidx=-1;
+function openModal(pidx) {
+  curPidx=pidx;
+  const p=PRODUCTS[pidx];
+  const track=document.getElementById('mtrack');
+  const dots=document.getElementById('mdots');
+  const counter=document.getElementById('mcounter');
+  track.innerHTML = p.imgs.length
+    ? p.imgs.map(src=>`<img src="${src}" alt="${p.name}">`).join('')
+    : `<div style="width:100%;aspect-ratio:1/1;background:#EDE0FF;display:flex;align-items:center;justify-content:center;font-size:4rem">🔦</div>`;
+  dots.innerHTML = p.imgs.length>1
+    ? p.imgs.map((_,i)=>`<span class="${i===0?'active':''}" data-i="${i}"></span>`).join('')
+    : '';
+  counter.textContent=`1/${p.imgs.length||1}`;
+  counter.style.display=p.imgs.length>1?'block':'none';
+  document.getElementById('mcat').textContent=p.cat;
+  document.getElementById('mname').textContent=p.name;
+  document.getElementById('mprice').textContent='R$ '+p.price.toFixed(2).replace('.',',');
+  document.getElementById('mdesc').textContent=p.desc;
+
+  track.onscroll=()=>{
+    const idx=Math.round(track.scrollLeft/track.offsetWidth);
+    counter.textContent=`${idx+1}/${p.imgs.length}`;
+    dots.querySelectorAll('span').forEach((d,i)=>d.classList.toggle('active',i===idx));
+  };
+  dots.querySelectorAll('span').forEach(d=>{
+    d.onclick=()=>track.scrollTo({left:parseInt(d.dataset.i)*track.offsetWidth,behavior:'smooth'});
+  });
+  document.getElementById('btn-madd').onclick=()=>{ addToCart(pidx); closeModal(); };
+  document.getElementById('moverlay').classList.add('open');
+  document.getElementById('msheet').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function closeModal() {
+  document.getElementById('moverlay').classList.remove('open');
+  document.getElementById('msheet').classList.remove('open');
+  document.body.style.overflow='';
+}
+document.getElementById('mclose').addEventListener('click',closeModal);
+document.getElementById('moverlay').addEventListener('click',closeModal);
+
+// Swipe down to close modal
+let mStartY=0;
+document.getElementById('msheet').addEventListener('touchstart',e=>mStartY=e.touches[0].clientY,{passive:true});
+document.getElementById('msheet').addEventListener('touchend',e=>{
+  if(e.changedTouches[0].clientY-mStartY>80) closeModal();
+});
+
+// ── POPUP ─────────────────────────────────────────────────────
+function closePopup() {
+  document.getElementById('popup').style.display='none';
+}
+
+// ── TOAST ─────────────────────────────────────────────────────
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2300);
+}
+
+// ── INIT ──────────────────────────────────────────────────────
+renderCatalog();
+navigate('catalog');
+</script>
+</body>
+</html>
